@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: shellcheck build.sh tests/*.sh
+      # The RPM is never uploaded: it contains Anthropic's proprietary app.
+      - name: Build
+        run: ./build.sh --container
+      - name: Test
+        run: ./tests/test-rpm.sh
