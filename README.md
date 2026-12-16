@@ -6,6 +6,14 @@ Anthropic's Linux beta supports only Ubuntu and Debian. This project downloads
 the official `.deb`, verifies it, and repackages it on your own machine. The
 application files are not modified.
 
+It has three parts. Use any of them on their own:
+
+| Part | What it does | Needs |
+| --- | --- | --- |
+| [Package](#install) | Builds and installs the Fedora RPM | Fedora |
+| [Automatic updates](#automatic-updates) | Rebuilds and installs each new release | Fedora, systemd |
+| [Computer use](#computer-use) | Lets Claude use your desktop | KDE Plasma 6, Wayland |
+
 > **Unofficial.** This project is not affiliated with, endorsed by or supported
 > by Anthropic. Claude Desktop is proprietary software. This repository contains
 > only packaging code and never distributes the app. Please don't upload the RPMs
@@ -34,7 +42,55 @@ The app does not update itself on Linux. Check for a new version with:
 
 If there is one, run `./build.sh` again and install the new RPM.
 
+### Automatic updates
+
+```sh
+sudo ./auto-update/install.sh
+```
+
+A systemd timer then checks daily. It downloads and builds as an unprivileged
+user, with the same verification as `build.sh`, and installs the RPM as root.
+Restart Claude to use a new version. Read the log with
+`journalctl -u claude-desktop-update`, and turn updates off with
+`sudo ./auto-update/install.sh --remove`.
+
+## Computer use
+
+Anthropic's Linux beta has no computer use. This add-on provides its own, as an
+MCP server and a skill for Claude Code (in the app's Code tab or in a terminal).
+It is written for this project and is not Anthropic's computer use.
+
+```sh
+./computer-use/install.sh
+```
+
+Then start a new session and ask Claude to "use desktop control". KDE asks you
+to approve screen and input control, and a second dialog asks about each app.
+
+- Screenshots and zoom; left, right, middle, double, triple and modifier clicks;
+  drag; scrolling; typing and shortcuts; clipboard; open and focus apps.
+- Background control: press buttons and fill fields without moving your pointer,
+  in apps that support Linux accessibility.
+- Terminals, password managers, Claude, system password prompts and launchers
+  are refused. Browsers are view only.
+- The controller stops after 15 idle minutes, and approvals end with it.
+
+**Understand the risk before installing.** Screenshots show everything on your
+screen. The blocked-app list and per-app dialogs are checks inside this
+program, not a sandbox: any process running as you can use the controller while
+it is running.
+
+Limits: you and Claude share one pointer; background control cannot take
+screenshots of hidden windows; apps started before the controller may need a
+restart to support it; multiple monitors are untested; typing uses a US layout
+and pastes anything it cannot type.
+
+Remove it with `./computer-use/install.sh --remove`.
+
 ## Uninstall
+
+If you turned them on, first run `sudo ./auto-update/install.sh --remove` and
+`./computer-use/install.sh --remove`. Then:
 
 ```sh
 sudo dnf remove claude-desktop
@@ -80,9 +136,16 @@ If tools are missing, the app suggests an `apt` command. Use the one above.
 | Cowork dependencies at the paths the app expects | Tested |
 | Signing in, a full Cowork session, Quick Entry hotkey | Not tested yet |
 | aarch64 | Not tested |
-| Computer Use and dictation | Not in Anthropic's Linux beta |
+| Automatic updates | Upgrade tested in a Fedora 45 container; installed and run on Fedora 45 |
+| Computer use add-on | Tested on Fedora 45, KDE Plasma 6.8, one monitor at 125% |
+| Anthropic's own Computer Use and dictation | Not in the Linux beta |
 
 ## Tests
+
+The computer use tests drive your real desktop, so run them by hand and leave
+the mouse alone: start `python3 computer-use/ctl.py serve`, then run
+`python3 computer-use/tests/test_actions.py` and
+`python3 computer-use/tests/test_mcp.py`.
 
 After building, `./tests/test-rpm.sh` installs the RPM in a clean Fedora
 container, compares the app files with the `.deb`, launches the app and removes

@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Lint
-        run: shellcheck build.sh tests/*.sh
+        run: shellcheck build.sh tests/*.sh auto-update/*.sh computer-use/install.sh
+      - name: Check Python syntax
+        run: python3 -m py_compile computer-use/*.py computer-use/tests/*.py
       # The RPM is never uploaded: it contains Anthropic's proprietary app.
       - name: Build
         run: ./build.sh --container

@@ -1,0 +1,8 @@
+[Unit]
+Description=Update the repackaged Claude Desktop app
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/claude-desktop-update/update.sh
