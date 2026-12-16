@@ -19,7 +19,11 @@ fi
 
 case "${XDG_CURRENT_DESKTOP:-}" in
   *KDE*) ;;
-  *) echo "warning: this is built for KDE Plasma 6 on Wayland and will not work on other desktops" >&2 ;;
+  *)
+    echo "Computer use needs KDE Plasma 6 on Wayland, so nothing was installed." >&2
+    echo "See 'GNOME and other desktops' in README.md for your options." >&2
+    exit 1
+    ;;
 esac
 
 missing=()

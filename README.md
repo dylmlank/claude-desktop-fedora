@@ -14,6 +14,8 @@ It has three parts. Use any of them on their own:
 | [Automatic updates](#automatic-updates) | Rebuilds and installs each new release | Fedora, systemd |
 | [Computer use](#computer-use) | Lets Claude use your desktop | KDE Plasma 6, Wayland |
 
+On another desktop? See [GNOME and other desktops](#gnome-and-other-desktops).
+
 > **Unofficial.** This project is not affiliated with, endorsed by or supported
 > by Anthropic. Claude Desktop is proprietary software. This repository contains
 > only packaging code and never distributes the app. Please don't upload the RPMs
@@ -86,6 +88,40 @@ restart to support it; multiple monitors are untested; typing uses a US layout
 and pastes anything it cannot type.
 
 Remove it with `./computer-use/install.sh --remove`.
+
+## GNOME and other desktops
+
+| Part | On GNOME, Xfce, Cinnamon and others |
+| --- | --- |
+| Package | Should work; only tested in a container and on KDE Plasma |
+| Automatic updates | Should work, as it does not depend on the desktop |
+| Computer use | **Does not work.** It needs KDE Plasma 6 on Wayland |
+
+These steps are for regular Fedora, not Atomic desktops such as Silverblue.
+
+**If you want to stay on your desktop:**
+
+1. Follow [Install](#install), then [Automatic updates](#automatic-updates) if
+   you like.
+2. Skip `./computer-use/install.sh`.
+3. For tasks on websites, use the browser tools built into the app, or Claude in
+   Chrome. They control web pages only, not your other apps.
+
+**If you want computer use**, add KDE Plasma next to your current desktop. It is
+a large download and adds KDE's apps to your menus.
+
+1. Install it:
+
+   ```sh
+   sudo dnf install @kde-desktop-environment
+   ```
+
+2. Log out. On the login screen, pick **Plasma** from the session menu (the gear
+   icon on GNOME's login screen), then log in.
+3. Run `./computer-use/install.sh` from the Plasma session.
+
+Computer use only works while you are logged in to Plasma. You can switch back to
+your old desktop at the login screen.
 
 ## Uninstall
 
